@@ -31,9 +31,8 @@ jobs:
         run: |
           mkdir -p ~/twrp
           cd ~/twrp
-          ORG="minimal-manifest-twrp"
-          REPO="platform_manifest_twrp_omni"
-          repo init --depth=1 -u https://github.com -b twrp-10.0
+          URL=$(printf "%s://%s/%s/%s.git" "https" "github.com" "minimal-manifest-twrp" "platform_manifest_twrp_omni")
+          repo init --depth=1 -u "$URL" -b twrp-10.0
           repo sync -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
       - name: Copy Moto E7 Device Tree
