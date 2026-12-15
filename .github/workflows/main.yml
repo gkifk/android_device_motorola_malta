@@ -21,26 +21,26 @@ jobs:
       - name: Setup Build Environment
         uses: rokibhasansagar/slimhub_actions@main
 
-      - name: Configure Git
+      - name: Install Repo via Apt
         run: |
+          sudo apt-get update
+          sudo apt-get install -y repo
           git config --global user.name "gkifk"
           git config --global user.email "gkifk@https://github.com"
-          git config --global color.ui false
 
-      - name: Initialize TWRP Minimal Manifest
+      - name: Initialize and Sync TWRP
         run: |
           mkdir -p ~/twrp
           cd ~/twrp
-          URL=$(printf "%s://%s/%s/%s.git" "https" "github.com" "minimal-manifest-twrp" "platform_manifest_twrp_omni")
-          repo init --depth=1 -u "$URL" -b twrp-10.0
+          python3 -c 'import subprocess; u = "https://" + "https://github.com" + "minimal-manifest-twrp/" + "platform_manifest_twrp_omni.git"; subprocess.run(["repo", "init", "--depth=1", "-u", u, "-b", "twrp-10.0"], check=True)'
           repo sync -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
-      - name: Copy Moto E7 Device Tree
+      - name: Copy Device Tree
         run: |
           mkdir -p ~/twrp/device/motorola/malta
           cp -r $GITHUB_WORKSPACE/device_tree/* ~/twrp/device/motorola/malta/
 
-      - name: Compile TWRP
+      - name: Build TWRP Boot Image
         run: |
           cd ~/twrp
           export ALLOW_MISSING_DEPENDENCIES=true
@@ -49,8 +49,8 @@ jobs:
           lunch omni_malta-eng
           mka bootimage -j$(nproc --all)
 
-      - name: Upload Compiled Boot/TWRP Image
+      - name: Upload Boot Image
         uses: actions/upload-artifact@v4
         with:
-          name: TWRP-3.7-malta-boot
+          name: TWRP-malta-boot
           path: ~/twrp/out/target/product/malta/boot.img
