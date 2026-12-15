@@ -1,6 +1,6 @@
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/omni_malta.mk
+    $(LOCAL_DIR)/twrp_malta.mk
 
 COMMON_LUNCH_CHOICES := \
-    omni_malta-eng \
-    omni_malta-userdebug
+    twrp_malta-eng \
+    twrp_malta-userdebug
