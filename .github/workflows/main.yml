@@ -49,17 +49,17 @@ jobs:
           lunch twrp_malta-eng
           mka bootimage -j$(nproc --all)
 
-      - name: Build Hybrid Boot Image (Android + TWRP)
+            - name: Build Hybrid Boot Image (Android + TWRP)
         run: |
           mkdir -p ~/hybrid && cd ~/hybrid
           cp ~/twrp/device/motorola/malta/prebuilt/kernel kernel
           cp ~/twrp/device/motorola/malta/prebuilt/dtb.img dtb
-          cp ~/twrp/device/motorola/malta/stock/ramdisk-stock.cpio.gz ramdisk.cpio.gz
+          cp ~/twrp/device/motorola/malta/stock/ramdisk-stock.cpio.gz ramdisk-stock.cpio.gz
           cp ~/twrp/out/target/product/malta/ramdisk-recovery.cpio ramdisk-recovery.cpio
-          
+
           python3 ~/twrp/system/tools/mkbootimg/mkbootimg.py \
             --kernel kernel \
-            --ramdisk ramdisk.cpio.gz \
+            --ramdisk ramdisk-stock.cpio.gz \
             --dtb dtb \
             --cmdline "bootopt=64S3,32S1,32S1 buildvariant=user" \
             --base 0x40000000 \
@@ -71,20 +71,13 @@ jobs:
             --pagesize 2048 \
             --header_version 2 \
             -o stock_base.img
-
+          
           MAGISKBOOT=$(find ~/twrp/out -name "magiskboot" -type f | head -n 1)
           chmod +x "$MAGISKBOOT"
           "$MAGISKBOOT" unpack stock_base.img
-          "$MAGISKBOOT" cpio ramdisk.cpio "extract .backup/.rmdisk" 2>/dev/null || true
-          "$MAGISKBOOT" repack stock_base.img ~/twrp/out/target/product/malta/boot.img
-
-      - name: Upload Boot Image
-        uses: actions/upload-artifact@v4
-        with:
-          name: TWRP-malta-boot
-          path: ~/twrp/out/target/product/malta/boot.img
-
-      
+          "$MAGISKBOOT" cpio ramdisk.cpio "mkdir 0755 .backup" "add 0755 .backup/.rmdisk ramdisk-recovery.cpio"
+          cp ramdisk-recovery.cpio ramdisk.cpio
+          "$MAGISKBOOT" repack stock_base.img ~/twrp/out/target/product/malta/boot.img 
       
       - name: Upload Boot Image
         uses: actions/upload-artifact@v4
