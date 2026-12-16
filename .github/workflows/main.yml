@@ -50,7 +50,7 @@ jobs:
           mka bootimage -j$(nproc --all)
 
             - name: Build Hybrid Boot Image (Android + TWRP)
-        run: |
+            
           mkdir -p ~/hybrid && cd ~/hybrid
           cp ~/twrp/device/motorola/malta/prebuilt/kernel kernel
           cp ~/twrp/device/motorola/malta/prebuilt/dtb.img dtb
