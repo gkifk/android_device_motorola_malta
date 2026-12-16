@@ -80,3 +80,4 @@ TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/root/system/etc/recovery.fstab
 
 TW_INCLUDE_LPDUMP := true
 TW_INCLUDE_LPTOOLS := true
+BOARD_USES_METADATA_PARTITION := true
