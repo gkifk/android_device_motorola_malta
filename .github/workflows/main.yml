@@ -40,7 +40,7 @@ jobs:
           mkdir -p ~/twrp/device/motorola/malta
           cp -r $GITHUB_WORKSPACE/device_tree/* ~/twrp/device/motorola/malta/
 
-      - name: Build TWRP Boot Image
+           - name: Build TWRP Boot Image
         run: |
           cd ~/twrp
           export ALLOW_MISSING_DEPENDENCIES=true
@@ -49,9 +49,8 @@ jobs:
           lunch twrp_malta-eng
           mka bootimage -j$(nproc --all)
 
-            - name: Build Hybrid Boot Image 
-            
-          run: |
+      - name: Build Hybrid Boot Image
+        run: |
           mkdir -p ~/hybrid && cd ~/hybrid
           cp ~/twrp/device/motorola/malta/prebuilt/kernel kernel
           cp ~/twrp/device/motorola/malta/prebuilt/dtb.img dtb
@@ -72,13 +71,19 @@ jobs:
             --pagesize 2048 \
             --header_version 2 \
             -o stock_base.img
-          
+
           MAGISKBOOT=$(find ~/twrp/out -name "magiskboot" -type f | head -n 1)
           chmod +x "$MAGISKBOOT"
           "$MAGISKBOOT" unpack stock_base.img
           "$MAGISKBOOT" cpio ramdisk.cpio "mkdir 0755 .backup" "add 0755 .backup/.rmdisk ramdisk-recovery.cpio"
           cp ramdisk-recovery.cpio ramdisk.cpio
-          "$MAGISKBOOT" repack stock_base.img ~/twrp/out/target/product/malta/boot.img 
+          "$MAGISKBOOT" repack stock_base.img ~/twrp/out/target/product/malta/boot.img
+
+      - name: Upload Boot Image
+        uses: actions/upload-artifact@v4
+        with:
+          name: TWRP-malta-boot
+          path: ~/twrp/out/target/product/malta/boot.img 
       
       - name: Upload Boot Image
         uses: actions/upload-artifact@v4
