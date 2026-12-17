@@ -56,7 +56,9 @@ jobs:
           cp ~/twrp/device/motorola/malta/prebuilt/dtb.img dtb
           cp ~/twrp/device/motorola/malta/stock/ramdisk-stock.cpio.gz ramdisk-stock.cpio.gz
           cp ~/twrp/out/target/product/malta/ramdisk-recovery.cpio ramdisk-recovery.cpio
-
+         
+          gunzip -c ramdisk-stock.cpio.gz > ramdisk-stock.cpio
+         
           python3 ~/twrp/system/tools/mkbootimg/mkbootimg.py \
             --kernel kernel \
             --ramdisk ramdisk-stock.cpio.gz \
@@ -71,14 +73,15 @@ jobs:
             --pagesize 2048 \
             --header_version 2 \
             -o stock_base.img
-
+        
           python3 -c 'import urllib.request; u = "".join(map(chr, [104,116,116,112,115,58,47,47,103,105,116,104,117,98,46,99,111,109,47,116,111,112,106,111,104,110,119,117,47,77,97,103,105,115,107,47,114,101,108,101,97,115,101,115,47,100,111,119,110,108,111,97,100,47,118,50,55,46,48,47,77,97,103,105,115,107,45,118,50,55,46,48,46,97,112,107])); urllib.request.urlretrieve(u, "magisk.apk")'
           unzip -p magisk.apk lib/x86_64/libmagiskboot.so > magiskboot
           chmod +x magiskboot
           ./magiskboot unpack stock_base.img
-          ./magiskboot cpio ramdisk.cpio "mkdir 0755 .backup" "add 0755 .backup/.rmdisk ramdisk-recovery.cpio"
           cp ramdisk-recovery.cpio ramdisk.cpio
+          ./magiskboot cpio ramdisk.cpio "mkdir 0755 .backup" "add 0644 .backup/.rmdisk ramdisk-stock.cpio"
           ./magiskboot repack stock_base.img ~/twrp/out/target/product/malta/boot.img
+
 
       - name: Upload Boot Image
         uses: actions/upload-artifact@v4
