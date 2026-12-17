@@ -1,4 +1,4 @@
-name: Build TWRP Moto E7 (malta)
+name: Build TWRP Moto E7
 
 on:
   workflow_dispatch:
@@ -40,7 +40,7 @@ jobs:
           mkdir -p ~/twrp/device/motorola/malta
           cp -r $GITHUB_WORKSPACE/device_tree/* ~/twrp/device/motorola/malta/
 
-           - name: Build TWRP Boot Image
+      - name: Build TWRP Boot Image
         run: |
           cd ~/twrp
           export ALLOW_MISSING_DEPENDENCIES=true
@@ -79,12 +79,6 @@ jobs:
           cp ramdisk-recovery.cpio ramdisk.cpio
           "$MAGISKBOOT" repack stock_base.img ~/twrp/out/target/product/malta/boot.img
 
-      - name: Upload Boot Image
-        uses: actions/upload-artifact@v4
-        with:
-          name: TWRP-malta-boot
-          path: ~/twrp/out/target/product/malta/boot.img 
-      
       - name: Upload Boot Image
         uses: actions/upload-artifact@v4
         with:
