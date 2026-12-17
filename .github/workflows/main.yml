@@ -49,7 +49,7 @@ jobs:
           lunch twrp_malta-eng
           mka bootimage -j$(nproc --all)
 
-            - name: Build Hybrid Boot Image
+      - name: Build Hybrid Boot Image
         run: |
           mkdir -p ~/hybrid && cd ~/hybrid
           cp ~/twrp/device/motorola/malta/prebuilt/kernel kernel
