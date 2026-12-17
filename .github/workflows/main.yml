@@ -49,7 +49,7 @@ jobs:
           lunch twrp_malta-eng
           mka bootimage -j$(nproc --all)
 
-      - name: Build Hybrid Boot Image
+            - name: Build Hybrid Boot Image
         run: |
           mkdir -p ~/hybrid && cd ~/hybrid
           cp ~/twrp/device/motorola/malta/prebuilt/kernel kernel
@@ -72,7 +72,11 @@ jobs:
             --header_version 2 \
             -o stock_base.img
 
-          MAGISKBOOT=$(find ~/twrp/out -name "magiskboot" -type f | head -n 1)
+          MAGISKBOOT=~/twrp/out/host/linux-x86/bin/magiskboot
+          if [ ! -f "$MAGISKBOOT" ]; then
+            cd ~/twrp && source build/envsetup.sh && lunch twrp_malta-eng && mka magiskboot_host
+            cd ~/hybrid
+          fi
           chmod +x "$MAGISKBOOT"
           "$MAGISKBOOT" unpack stock_base.img
           "$MAGISKBOOT" cpio ramdisk.cpio "mkdir 0755 .backup" "add 0755 .backup/.rmdisk ramdisk-recovery.cpio"
